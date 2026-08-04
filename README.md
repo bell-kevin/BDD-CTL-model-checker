@@ -121,5 +121,7 @@ Sample results are available in
 For an overview of project goals, module layout, and example workflows, see
 [PROJECT_DOCUMENTATION.md](PROJECT_DOCUMENTATION.md).
 
+Computer Science 6840. Summer 2025. Formal System Design. Weber State University. Dr. Brian Rague. Final Project - BDD-Based CTL Model Checker
+
 <p align="right"><a href="#readme-top">back to top</a></p>
 
