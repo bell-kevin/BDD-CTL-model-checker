@@ -13,6 +13,7 @@ reference explicit-state checker is included for comparison and benchmarking.
 - [C Implementation](#c-implementation)
 - [Benchmarks](#benchmarks)
 - [Documentation](#documentation)
+- [License](#license)
 
 ## Getting Started
 
@@ -22,8 +23,8 @@ tests are in `tests/`.
 ### Installation
 
 ```bash
-git clone <repo-url>
-cd cs6840finalProject
+git clone https://github.com/bell-kevin/BDD-CTL-model-checker.git
+cd BDD-CTL-model-checker
 python3 -m venv venv
 source venv/bin/activate  # On Windows: .\venv\Scripts\activate
 pip install -r requirements.txt
@@ -122,6 +123,12 @@ For an overview of project goals, module layout, and example workflows, see
 [PROJECT_DOCUMENTATION.md](PROJECT_DOCUMENTATION.md).
 
 Computer Science 6840. Summer 2025. Formal System Design. Weber State University. Dr. Brian Rague. Final Project - BDD-Based CTL Model Checker
+
+## License
+
+Copyright (C) 2025 Kevin Bell.
+
+This program is free software: you can redistribute it and/or modify it under the terms of the [GNU Affero General Public License](LICENSE) as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 
 <p align="right"><a href="#readme-top">back to top</a></p>
 
