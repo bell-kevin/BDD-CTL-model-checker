@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 572" role="img" aria-labelledby="t d" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="t">Can this microwave heat with its door open?</title>
+<desc id="d">Four states: door open, door closed, heating, and heating with the door open. An arrow from heating to heating with the door open breaks the rule, so the answer is false.</desc>
+<rect x="0.5" y="0.5" width="719" height="571" rx="16" fill="#ffffff" stroke="#d9d9d9"/>
+<text x="32" y="54" font-size="30" fill="#191919" text-anchor="start" font-weight="600">Can this microwave heat with its door open?</text>
+<text x="32" y="88" font-size="24" fill="#5c5c5c" text-anchor="start" font-weight="400">Boxes are states. Arrows are what can happen next.</text>
+<rect x="32" y="130" width="240" height="86" rx="14" fill="#eef5fd" stroke="#257de0" stroke-width="3"/><text x="152.0" y="182.0" font-size="26" fill="#191919" text-anchor="middle" font-weight="600">Door open</text>
+<rect x="448" y="130" width="240" height="86" rx="14" fill="#eef5fd" stroke="#257de0" stroke-width="3"/><text x="568.0" y="182.0" font-size="26" fill="#191919" text-anchor="middle" font-weight="600">Door closed</text>
+<rect x="448" y="350" width="240" height="86" rx="14" fill="#eef5fd" stroke="#257de0" stroke-width="3"/><text x="568.0" y="402.0" font-size="26" fill="#191919" text-anchor="middle" font-weight="600">Heating</text>
+<rect x="32" y="350" width="240" height="86" rx="14" fill="#fdeceb" stroke="#c62f30" stroke-width="3"/><text x="152.0" y="387.0" font-size="26" fill="#7d1a1b" text-anchor="middle" font-weight="600">Heating with</text><text x="152.0" y="417.0" font-size="26" fill="#7d1a1b" text-anchor="middle" font-weight="600">door open</text>
+<path d="M272 158L430.0 158.0" stroke="#191919" stroke-width="3"/><path d="M430.0 167.0L446 158L430.0 149.0z" fill="#191919"/>
+<text x="359" y="146" font-size="24" fill="#191919" text-anchor="middle" font-weight="400">close</text>
+<path d="M448 190L290.0 190.0" stroke="#191919" stroke-width="3"/><path d="M290.0 181.0L274 190L290.0 199.0z" fill="#191919"/>
+<text x="359" y="222" font-size="24" fill="#191919" text-anchor="middle" font-weight="400">open</text>
+<path d="M540 216L540.0 332.0" stroke="#191919" stroke-width="3"/><path d="M531.0 332.0L540 348L549.0 332.0z" fill="#191919"/>
+<text x="526" y="290" font-size="24" fill="#191919" text-anchor="end" font-weight="400">start</text>
+<path d="M600 350L600.0 234.0" stroke="#191919" stroke-width="3"/><path d="M609.0 234.0L600 218L591.0 234.0z" fill="#191919"/>
+<text x="614" y="290" font-size="24" fill="#191919" text-anchor="start" font-weight="400">done</text>
+<path d="M448 393L290.0 393.0" stroke="#c62f30" stroke-width="5"/><path d="M290.0 384.0L274 393L290.0 402.0z" fill="#c62f30"/>
+<text x="361" y="378" font-size="24" fill="#c62f30" text-anchor="middle" font-weight="600">open</text>
+<text x="361" y="428" font-size="24" fill="#c62f30" text-anchor="middle" font-weight="600">the bug</text>
+<path d="M152 350L152.0 234.0" stroke="#191919" stroke-width="3"/><path d="M161.0 234.0L152 218L143.0 234.0z" fill="#191919"/>
+<text x="166" y="290" font-size="24" fill="#191919" text-anchor="start" font-weight="400">heat off</text>
+<path d="M32 466H688" stroke="#d9d9d9"/>
+<text x="32" y="506" font-size="26" fill="#191919" text-anchor="start" font-weight="400">Rule: it never heats with the door open.</text>
+<text x="32" y="542" font-size="26" fill="#191919" text-anchor="start" font-weight="400">Answer: <tspan font-weight="600">false</tspan>. The red arrow breaks the rule.</text>
+</svg>

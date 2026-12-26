@@ -1,0 +1,12 @@
+states 3
+init 1 0
+transitions 5
+0 1
+1 0
+1 2
+2 1
+2 0
+labels 2
+0 1 open
+2 1 heating
+AG NOT (open AND heating)
