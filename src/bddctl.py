@@ -70,6 +70,10 @@ class CTLParser(Transformer):
         left, right = args
         return ('au', left, right)
 
+    def group(self, args):
+        (child,) = args
+        return child
+
     def atom(self, args):
         token = args[0]
         return ('atom', str(token))
