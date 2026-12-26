@@ -2,25 +2,63 @@
 
 # BDD-Based CTL Model Checker
 
-A Python implementation of a Computation Tree Logic (CTL) model checker that
-represents state sets symbolically using Binary Decision Diagrams (BDDs). A
-reference explicit-state checker is included for comparison and benchmarking.
+Checks every path a system can take and tells you whether a rule always holds.
+
+Testing tries some of the ways a system can behave. A model checker covers all of them. You describe the system as a list of states and the steps between them, write a rule such as "it never heats with the door open", and get back true or false.
+
+![Four states of a microwave: door open, door closed, heating, and heating with the door open. One arrow, opening the door while it heats, breaks the rule, so the answer is false](docs/images/microwave.svg)
+
+Try that microwave with the C version, which needs only a C compiler and `make`:
+
+```bash
+make -C c_src
+./c_src/ctl_checker examples/microwave-bug.txt
+./c_src/ctl_checker examples/microwave.txt
+```
+
+The first file has the bug and prints `false`. In the second, opening the door stops the heat, and it prints `true`.
 
 ## Table of Contents
-- [Getting Started](#getting-started)
+- [What's Inside](#whats-inside)
+- [Writing Rules](#writing-rules)
+- [Install](#install)
 - [Running Tests](#running-tests)
 - [Example Usage](#example-usage)
 - [C Implementation](#c-implementation)
 - [Benchmarks](#benchmarks)
+- [Limits](#limits)
 - [Documentation](#documentation)
 - [License](#license)
 
-## Getting Started
+## What's Inside
+
+Three checkers read the same rules and work in different ways:
+
+- **BDD checker** (`src/bddctl.py`): stores whole sets of states as Binary Decision Diagrams (BDDs), a compact form that can describe many states at once.
+- **Plain checker** (`src/explicitctl.py`): keeps the states in ordinary Python sets, for comparison.
+- **C checker** (`c_src/`): also goes state by state, and needs no libraries.
+
+## Writing Rules
+
+Rules are written in Computation Tree Logic (CTL). Here `p` and `q` are labels you give to states:
+
+| Rule | Meaning |
+| --- | --- |
+| `AG p` | `p` is always true, on every path |
+| `EF p` | `p` can become true |
+| `AF p` | `p` becomes true sooner or later, on every path |
+| `EG p` | some path keeps `p` true forever |
+| `AX p` | `p` is true after any next step |
+| `EX p` | `p` can be true after the next step |
+| `A[p U q]` | on every path, `p` holds until `q` does |
+| `E[p U q]` | on some path, `p` holds until `q` does |
+
+Combine them with `AND`, `OR`, `NOT` and parentheses. The microwave's rule is `AG NOT (open AND heating)`.
+
+## Install
 
 The project requires **Python 3.10+**. Source code lives in `src/`, and unit
 tests are in `tests/`.
-
-### Installation
 
 ```bash
 git clone https://github.com/bell-kevin/BDD-CTL-model-checker.git
@@ -36,6 +74,25 @@ Execute the test suite from the repository root:
 
 ```bash
 pytest
+```
+
+The C version has tests of its own: `make -C c_src test`.
+
+## Example Usage
+
+A minimal demonstration is provided in `example_usage.py`:
+
+```bash
+python example_usage.py
+```
+
+The script prints a label and result for each CTL formula, e.g.:
+
+```
+BDD EF p: True
+BDD AG p: False
+...
+Explicit A[q U p]: False
 ```
 
 ## C Implementation
@@ -64,65 +121,44 @@ state count label0 ... label(count-1)
 <formula>
 ```
 
-For example:
-
-```
-states 2
-init 1 0
-transitions 2
-0 1
-1 1
-labels 2
-0 1 q
-1 1 p
-EF p
-```
-
-The program prints `true` when all initial states satisfy the formula and
+[`examples/microwave.txt`](examples/microwave.txt) is a complete input. The program prints `true` when all initial states satisfy the formula and
 exits with a zero status code; otherwise it prints `false` and exits non-zero.
-
-## Example Usage
-
-A minimal demonstration is provided in `example_usage.py`:
-
-```bash
-python example_usage.py
-```
-
-The script prints a label and result for each CTL formula, e.g.:
-
-```
-BDD EF p: True
-BDD AG p: False
-...
-Explicit A[q U p]: False
-```
 
 ## Benchmarks
 
-Two benchmarking scripts live in the `benchmarks/` directory:
+Which checker is faster depends on the system:
 
-- `run_benchmarks.py` compares runtime and peak memory usage of the BDD and
-  explicit checkers on a ring topology.
-- `variable_order.py` measures the effect of reversing the BDD variable order
-  on a simple chain.
+| System | BDD checker | Plain checker |
+| --- | ---: | ---: |
+| Ring of 1,000 states | 48.1 s | 2.9 s |
+| 256 states, any can follow any | 0.20 ms | 1.16 ms |
 
-Run them from the repository root:
+In a ring, each state leads to just one other. The check needs hundreds of rounds, and the diagram ends up with more nodes than the ring has steps, so plain sets win easily.
+
+When any state can follow any other, all 65,536 steps fit in a diagram with a single node, and the check is almost six times as fast. Building that diagram costs far more than the check saves, though: 7.1 seconds, against 8 milliseconds for the plain sets.
+
+Run the comparisons from the repository root:
 
 ```bash
 python benchmarks/run_benchmarks.py
+python benchmarks/dense_graph.py
 python benchmarks/variable_order.py
 ```
 
-Sample results are available in
-[BENCHMARK_RESULTS.md](BENCHMARK_RESULTS.md).
+The full results are in [docs/benchmarks.md](docs/benchmarks.md).
+
+## Limits
+
+- The answer is true or false. It doesn't show the path that breaks a rule.
+- You list every state and step yourself, and the BDD checker adds them to its diagram one at a time. That is slow for large systems.
+- Give every state at least one next step, even if it only leads back to itself. CTL assumes that paths never end.
 
 ## Documentation
 
-For an overview of project goals, module layout, and example workflows, see
-[PROJECT_DOCUMENTATION.md](PROJECT_DOCUMENTATION.md).
+- [How it's built](docs/design.md)
+- [Slides from August 2025](docs/slides.pdf)
 
-Computer Science 6840. Summer 2025. Formal System Design. Weber State University. Dr. Brian Rague. Final Project - BDD-Based CTL Model Checker
+This began as a graduate project in formal system design at Weber State University.
 
 ## License
 

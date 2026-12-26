@@ -78,3 +78,10 @@ def test_ax_q_false():
     ts = build_ts()
     mc = CTLModelChecker(ts)
     assert not mc.satisfies("AX q")
+
+
+def test_parentheses():
+    ts = build_ts()
+    mc = CTLModelChecker(ts)
+    assert mc.satisfies("AG NOT (p AND q)")
+    assert not mc.satisfies("AG (p AND q)")

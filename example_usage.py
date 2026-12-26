@@ -1,7 +1,6 @@
 """Minimal example showing how to run the CTL model checker.
 
-Run ``python example_usage.py`` from the repository root to execute the
-snippet that appears in step 5 of the README.
+Run ``python example_usage.py`` from the repository root.
 """
 
 from src.bddctl import TransitionSystem, CTLModelChecker
