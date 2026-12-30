@@ -1,0 +1,57 @@
+name: Test and publish
+
+# Runs every test on each change. A change to main then goes live at
+# https://bell-kevin.github.io/every-path/
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Get the WebAssembly tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends clang lld wasi-libc libclang-rt-18-dev-wasm32
+      - run: pip install -r requirements.txt
+      - run: make -C c_src all test wasm
+      - run: pytest -q
+      - name: Hold the website's checker against the command line one
+        run: node --test tests/site.test.mjs
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: site
+
+  publish:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5

@@ -276,6 +276,53 @@ static void test_satisfies_ef_and_eg(void) {
     free_transition_system(&ts);
 }
 
+static void assert_path(TransitionSystem ts, const char *formula, const int *states, int count, int loop, bool complete) {
+    Node *ast = parse_ctl(formula);
+    Path path = find_path(&ts, ast);
+
+    assert(path.count == count);
+    for (int i = 0; i < count; i++) {
+        assert(path.states[i] == states[i]);
+    }
+    assert(path.loop == loop);
+    assert((path.rest == NULL) == complete);
+
+    path_free(&path);
+    free_ast(ast);
+    free_transition_system(&ts);
+}
+
+static void test_path_to_a_broken_rule(void) {
+    assert_path(make_linear_ts(), "AG p", (int[]){0, 1, 2}, 3, -1, true);
+    assert_path(make_simple_ts(), "AX q", (int[]){0, 1}, 2, -1, true);
+    assert_path(make_linear_ts(), "A[p U q]", (int[]){0, 1, 2}, 3, -1, true);
+}
+
+static void test_path_into_a_loop(void) {
+    assert_path(make_simple_ts(), "AF r", (int[]){0, 1}, 2, 1, true);
+    assert_path(make_uniform_label_ts(), "EG q", (int[]){0, 1}, 2, 1, true);
+    assert_path(make_uniform_label_ts(), "A[q U p]", (int[]){0, 1}, 2, 1, true);
+}
+
+static void test_path_to_a_goal(void) {
+    assert_path(make_linear_ts(), "EF r", (int[]){0, 1, 2}, 3, -1, true);
+    assert_path(make_linear_ts(), "E[p U r]", (int[]){0, 1, 2}, 3, -1, true);
+    assert_path(make_branching_ts(), "EX q", (int[]){0, 2}, 2, -1, true);
+}
+
+static void test_path_starts_where_the_rule_fails(void) {
+    assert_path(make_two_init_ts(), "p", (int[]){1}, 1, -1, true);
+}
+
+static void test_no_path_for_every_path(void) {
+    assert_path(make_uniform_label_ts(), "AG q", (int[]){0}, 1, -1, false);
+    assert_path(make_uniform_label_ts(), "EF p", (int[]){0}, 1, -1, false);
+}
+
+static void test_path_picks_the_side_it_can_show(void) {
+    assert_path(make_linear_ts(), "AG (p OR r) OR EF r", (int[]){0, 1, 2}, 3, -1, true);
+}
+
 int main(void) {
     struct {
         const char *name;
@@ -291,6 +338,12 @@ int main(void) {
         {"all init states required", test_multiple_inits_must_satisfy},
         {"EX and AX evaluation", test_satisfies_ex_and_ax},
         {"EF fails but EG holds", test_satisfies_ef_and_eg},
+        {"path to a broken rule", test_path_to_a_broken_rule},
+        {"path into a loop", test_path_into_a_loop},
+        {"path to a goal", test_path_to_a_goal},
+        {"path starts where the rule fails", test_path_starts_where_the_rule_fails},
+        {"no path when the answer is about every path", test_no_path_for_every_path},
+        {"path picks the side it can show", test_path_picks_the_side_it_can_show},
     };
 
     for (size_t i = 0; i < sizeof(tests) / sizeof(tests[0]); i++) {
