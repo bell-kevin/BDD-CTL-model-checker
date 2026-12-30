@@ -1,10 +1,12 @@
 <a name="readme-top"></a>
 
-# BDD-Based CTL Model Checker
+# Every Path
 
-Checks every path a system can take and tells you whether a rule always holds.
+A model checker for Computation Tree Logic (CTL). It checks every path a system can take and tells you whether a rule always holds.
 
-Testing tries some of the ways a system can behave. A model checker covers all of them. You describe the system as a list of states and the steps between them, write a rule such as "it never heats with the door open", and get back true or false.
+**[Try it in your browser](https://bell-kevin.github.io/every-path/)**
+
+Testing tries some of the ways a system can behave. A model checker covers all of them. You describe the system as a list of states and the steps between them, write a rule such as "it never heats with the door open", and get back true or false. When the rule breaks, you can see a path that breaks it.
 
 ![Four states of a microwave: door open, door closed, heating, and heating with the door open. One arrow, opening the door while it heats, breaks the rule, so the answer is false](docs/images/microwave.svg)
 
@@ -12,14 +14,22 @@ Try that microwave with the C version, which needs only a C compiler and `make`:
 
 ```bash
 make -C c_src
-./c_src/ctl_checker examples/microwave-bug.txt
+./c_src/ctl_checker --path examples/microwave-bug.txt
 ./c_src/ctl_checker examples/microwave.txt
 ```
 
-The first file has the bug and prints `false`. In the second, opening the door stops the heat, and it prints `true`.
+The first file has the bug. It prints `false` and the path that leads there: close the door, start, open the door.
+
+```
+false
+path: 0 1 2 3
+```
+
+In the second, opening the door stops the heat, and it prints `true`.
 
 ## Table of Contents
 - [What's Inside](#whats-inside)
+- [The Website](#the-website)
 - [Writing Rules](#writing-rules)
 - [Install](#install)
 - [Running Tests](#running-tests)
@@ -36,7 +46,21 @@ Three checkers read the same rules and work in different ways:
 
 - **BDD checker** (`src/bddctl.py`): stores whole sets of states as Binary Decision Diagrams (BDDs), a compact form that can describe many states at once.
 - **Plain checker** (`src/explicitctl.py`): keeps the states in ordinary Python sets, for comparison.
-- **C checker** (`c_src/`): also goes state by state, and needs no libraries.
+- **C checker** (`c_src/`): also goes state by state, and needs no libraries. It can show the path behind its answer.
+
+## The Website
+
+[bell-kevin.github.io/every-path](https://bell-kevin.github.io/every-path/) runs the C checker in your browser. Change the microwave and watch the answer change, or write your own states, steps and rule. Nothing you type leaves your device.
+
+The page lives in `site/`. To open it on your own computer, build the checker as WebAssembly first. On Ubuntu:
+
+```bash
+sudo apt install clang lld wasi-libc libclang-rt-18-dev-wasm32
+make -C c_src wasm
+python3 -m http.server --directory site
+```
+
+Then open http://localhost:8000. Every change to `main` is tested and published by [a GitHub workflow](.github/workflows/site.yml).
 
 ## Writing Rules
 
@@ -61,8 +85,8 @@ The project requires **Python 3.10+**. Source code lives in `src/`, and unit
 tests are in `tests/`.
 
 ```bash
-git clone https://github.com/bell-kevin/BDD-CTL-model-checker.git
-cd BDD-CTL-model-checker
+git clone https://github.com/bell-kevin/every-path.git
+cd every-path
 python3 -m venv venv
 source venv/bin/activate  # On Windows: .\venv\Scripts\activate
 pip install -r requirements.txt
@@ -77,6 +101,13 @@ pytest
 ```
 
 The C version has tests of its own: `make -C c_src test`.
+
+With Node.js 22, you can also hold the website's checker against the command line version:
+
+```bash
+make -C c_src all wasm
+node --test tests/site.test.mjs
+```
 
 ## Example Usage
 
@@ -122,7 +153,26 @@ state count label0 ... label(count-1)
 ```
 
 [`examples/microwave.txt`](examples/microwave.txt) is a complete input. The program prints `true` when all initial states satisfy the formula and
-exits with a zero status code; otherwise it prints `false` and exits non-zero.
+exits with a zero status code; otherwise it prints `false` and exits non-zero. Use `-` as the file to read from standard input.
+
+Add `--path` to see why. If the rule is false, you get a path that breaks it. If it's true because of a single path, as with `EF p`, you get that path.
+
+Some paths end in a loop. With the rule `AF heating`, the microwave gives this, because you can open and close the door forever:
+
+```
+false
+path: 0 1, then back to 0 forever
+```
+
+When one path can't show the whole answer, the checker says what's left. In [`examples/two-programs.txt`](examples/two-programs.txt), two programs each hold a file that the other one needs:
+
+```
+false
+path: 0 1 3
+in state 3: EF free is false
+```
+
+An answer such as `AG p` being true is about every path at once, so there's none to show.
 
 ## Benchmarks
 
@@ -149,7 +199,7 @@ The full results are in [docs/benchmarks.md](docs/benchmarks.md).
 
 ## Limits
 
-- The answer is true or false. It doesn't show the path that breaks a rule.
+- Only the C checker shows a path. The Python checkers answer true or false.
 - You list every state and step yourself, and the BDD checker adds them to its diagram one at a time. That is slow for large systems.
 - Give every state at least one next step, even if it only leads back to itself. CTL assumes that paths never end.
 
