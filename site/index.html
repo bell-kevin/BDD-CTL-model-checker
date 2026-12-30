@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every Path: a model checker you can try in your browser</title>
+<meta name="description" content="Describe a system and a rule. Every Path follows every path the system can take, and shows you the one that breaks the rule.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a181d" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://bell-kevin.github.io/every-path/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bell-kevin.github.io/every-path/">
+<meta property="og:title" content="Every Path: a model checker you can try in your browser">
+<meta property="og:description" content="Can this microwave heat with its door open? Follow every path and see.">
+<meta property="og:image" content="https://bell-kevin.github.io/every-path/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script type="module" src="microwave.js"></script>
+<script type="module" src="editor.js"></script>
+</head>
+<body>
+
+<svg class="drawings" aria-hidden="true">
+  <symbol id="door-closed" viewBox="0 0 112 82">
+    <rect class="shell" x="8" y="12" width="96" height="58" rx="7"/>
+    <path class="shell" d="M18 70h12v5H18zM82 70h12v5H82z"/>
+    <rect class="glass" x="17" y="21" width="58" height="40" rx="4"/>
+    <path class="knobs" d="M85 24h10M85 35h10M85 43h10M85 51h10"/>
+  </symbol>
+  <symbol id="door-open" viewBox="0 0 112 82">
+    <rect class="shell" x="24" y="12" width="82" height="58" rx="7"/>
+    <path class="shell" d="M34 70h12v5H34zM84 70h12v5H84z"/>
+    <rect class="hole" x="31" y="21" width="49" height="40" rx="3"/>
+    <path class="plate" d="M38 54h35"/>
+    <path class="knobs" d="M88 24h10M88 35h10M88 43h10M88 51h10"/>
+    <path class="door" d="M26 13L5 4v74l21-9z"/>
+    <path class="glass" d="M21 22L10 17v48l11-5z"/>
+  </symbol>
+  <symbol id="heating" viewBox="0 0 112 82">
+    <rect class="shell" x="8" y="12" width="96" height="58" rx="7"/>
+    <path class="shell" d="M18 70h12v5H18zM82 70h12v5H82z"/>
+    <rect class="hot" x="17" y="21" width="58" height="40" rx="4"/>
+    <path class="waves" d="M32 52c-5-7 5-11 0-20M46 52c-5-7 5-11 0-20M60 52c-5-7 5-11 0-20"/>
+    <path class="knobs" d="M85 35h10M85 43h10M85 51h10"/>
+    <path class="lamp" d="M85 24h10"/>
+  </symbol>
+  <symbol id="heating-open" viewBox="0 0 112 82">
+    <rect class="shell" x="24" y="12" width="82" height="58" rx="7"/>
+    <path class="shell" d="M34 70h12v5H34zM84 70h12v5H84z"/>
+    <rect class="hot" x="31" y="21" width="49" height="40" rx="3"/>
+    <path class="waves" d="M44 52c-5-7 5-11 0-20M56 52c-5-7 5-11 0-20M68 52c-5-7 5-11 0-20"/>
+    <path class="knobs" d="M88 35h10M88 43h10M88 51h10"/>
+    <path class="lamp" d="M88 24h10"/>
+    <path class="door" d="M26 13L5 4v74l21-9z"/>
+    <path class="hot" d="M21 22L10 17v48l11-5z"/>
+  </symbol>
+</svg>
+
+<header class="top wrap">
+  <a class="brand" href="./">Every Path</a>
+  <nav aria-label="Page">
+    <a class="roomy" href="#own">Check your own</a>
+    <a href="https://github.com/bell-kevin/every-path">Code</a>
+    <button type="button" id="theme" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 2v10A5 5 0 0 1 8 3z"/></svg><span class="unseen">Theme: </span><span>auto</span></button>
+  </nav>
+</header>
+
+<main>
+<div class="opening wrap">
+  <h1>Check every path, not just the ones you tried.</h1>
+  <p>Every Path is a model checker. You describe a system and a rule, and it follows every path the system can take. If the rule can break, it shows you how.</p>
+</div>
+
+<section class="stage" id="microwave" aria-label="An example you can change: a microwave">
+  <div class="wrap">
+    <div class="ruling">
+      <p class="tag">The rule for this microwave</p>
+      <h2 id="rule-words">It never heats with the door open.</h2>
+      <code id="rule-code">AG NOT (open AND heating)</code>
+    </div>
+
+    <div class="machine">
+      <svg class="wires" aria-hidden="true"></svg>
+      <div class="node n0"><svg class="drawing" aria-hidden="true"><use href="#door-open"/></svg><span><span class="name">Door open</span> <small>starts here</small></span></div>
+      <button type="button" class="step close" data-step="close" aria-pressed="true">close door</button>
+      <button type="button" class="step open" data-step="open" aria-pressed="true">open door</button>
+      <div class="node n1"><svg class="drawing" aria-hidden="true"><use href="#door-closed"/></svg><span class="name">Door closed</span></div>
+      <button type="button" class="step fix" data-step="fix" aria-pressed="false">open door, heat stops</button>
+      <button type="button" class="step start" data-step="start" aria-pressed="true">start</button>
+      <button type="button" class="step stop" data-step="stop" aria-pressed="true">finish</button>
+      <div class="node n2"><svg class="drawing" aria-hidden="true"><use href="#heating"/></svg><span class="name">Heating</span></div>
+      <button type="button" class="step bug" data-step="bug" aria-pressed="true">open door, heat stays on</button>
+      <button type="button" class="step cool" data-step="cool" aria-pressed="true">heat off</button>
+      <div class="node n3 bad"><svg class="drawing" aria-hidden="true"><use href="#heating-open"/></svg><span class="name">Heating with the door open</span></div>
+    </div>
+
+    <div class="verdict">
+      <div aria-live="polite">
+        <p class="answer">False</p>
+        <p class="why">It breaks in 3 steps: close the door, press start, then open the door. The heat stays on.</p>
+        <p class="staying" hidden></p>
+      </div>
+      <noscript><p>Turn on JavaScript to change the microwave and check it again.</p></noscript>
+      <div class="actions">
+        <button type="button" class="main" id="fix">Fix the bug</button>
+        <button type="button" id="reset" hidden>Start over</button>
+      </div>
+      <p class="hint">Or tap any step in the picture to take it out or put it back.</p>
+      <fieldset class="rules">
+        <legend>Check another rule</legend>
+        <label><input type="radio" name="microwave-rule" value="never" checked><span>It never heats with the door open</span></label>
+        <label><input type="radio" name="microwave-rule" value="can"><span>It can heat</span></label>
+        <label><input type="radio" name="microwave-rule" value="soon"><span>It heats sooner or later</span></label>
+        <label><input type="radio" name="microwave-rule" value="back"><span>The door can always be opened again</span></label>
+      </fieldset>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="endless">
+  <h2 id="endless">How can it check paths that never end?</h2>
+  <p class="lead">You could open and close that door forever, so nobody can walk every path one at a time. The checker works backwards from the trouble instead.</p>
+  <ol class="rounds">
+    <li>
+      <span class="four" aria-hidden="true"><svg><use href="#door-open"/></svg><svg><use href="#door-closed"/></svg><svg><use href="#heating"/></svg><svg class="marked"><use href="#heating-open"/></svg></span>
+      <p>Mark the state that breaks the rule.</p>
+    </li>
+    <li>
+      <span class="four" aria-hidden="true"><svg><use href="#door-open"/></svg><svg><use href="#door-closed"/></svg><svg class="marked"><use href="#heating"/></svg><svg class="marked"><use href="#heating-open"/></svg></span>
+      <p>Mark every state with a step into a marked one.</p>
+    </li>
+    <li>
+      <span class="four" aria-hidden="true"><svg><use href="#door-open"/></svg><svg class="marked"><use href="#door-closed"/></svg><svg class="marked"><use href="#heating"/></svg><svg class="marked"><use href="#heating-open"/></svg></span>
+      <p>Do it again, until nothing new gets marked.</p>
+    </li>
+    <li>
+      <span class="four" aria-hidden="true"><svg class="marked"><use href="#door-open"/></svg><svg class="marked"><use href="#door-closed"/></svg><svg class="marked"><use href="#heating"/></svg><svg class="marked"><use href="#heating-open"/></svg></span>
+      <p>The starting state is marked, so the rule can break.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="wrap" id="own" aria-labelledby="own-title">
+  <h2 id="own-title">Check your own</h2>
+  <p class="lead">Start from an example, then change anything. The answer follows as you go, and nothing you type leaves your device.</p>
+  <fieldset class="choices"><legend class="unseen">Examples</legend></fieldset>
+
+  <div class="bench">
+    <div class="ask">
+      <label class="field" for="rule">Rule</label>
+      <textarea id="rule" rows="2" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="rule-meaning"></textarea>
+      <p class="in-words" id="rule-meaning"></p>
+      <div class="words" role="group" aria-label="Add to the rule"></div>
+      <div class="result" aria-live="polite">
+        <p class="answer"></p>
+        <p class="why"></p>
+        <ol class="chain" hidden></ol>
+        <ul class="notes" hidden></ul>
+      </div>
+    </div>
+    <div class="frame"><div class="picture" aria-hidden="true"></div></div>
+  </div>
+
+  <h3>States and steps</h3>
+  <p class="too-many" hidden>This system has too many states to show as cards. Change it in the file below.</p>
+  <div class="cards"></div>
+  <button type="button" id="add-state">Add a state</button>
+
+  <details>
+    <summary>The same system as a file</summary>
+    <p>This is the format that the command line version reads. Edit it here, paste your own, or save it as <code>system.txt</code> and run <code>./c_src/ctl_checker --path system.txt</code>.</p>
+    <label class="field" for="file">File</label>
+    <textarea id="file" rows="12" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></textarea>
+    <button type="button" id="copy">Copy the file</button>
+  </details>
+</section>
+
+<section class="wrap" aria-labelledby="writing">
+  <h2 id="writing">Writing a rule</h2>
+  <p class="lead">Rules are written in Computation Tree Logic (CTL). Here <code>p</code> and <code>q</code> are labels you give to states.</p>
+  <dl class="grammar">
+    <div><dt><code>AG p</code></dt><dd><code>p</code> is always true, on every path</dd></div>
+    <div><dt><code>EF p</code></dt><dd><code>p</code> can become true</dd></div>
+    <div><dt><code>AF p</code></dt><dd><code>p</code> becomes true sooner or later, on every path</dd></div>
+    <div><dt><code>EG p</code></dt><dd>some path keeps <code>p</code> true forever</dd></div>
+    <div><dt><code>AX p</code></dt><dd><code>p</code> is true after any next step</dd></div>
+    <div><dt><code>EX p</code></dt><dd><code>p</code> can be true after the next step</dd></div>
+    <div><dt><code>A[p U q]</code></dt><dd>on every path, <code>p</code> holds until <code>q</code> does</dd></div>
+    <div><dt><code>E[p U q]</code></dt><dd>on some path, <code>p</code> holds until <code>q</code> does</dd></div>
+  </dl>
+  <p>Combine them with <code>AND</code>, <code>OR</code>, <code>NOT</code> and parentheses. For “if p then q”, write <code>NOT p OR q</code>.</p>
+</section>
+
+<section class="wrap" aria-labelledby="inside">
+  <h2 id="inside">What’s inside</h2>
+  <div class="inside">
+    <div>
+      <p>The answers on this page come from the project’s C checker, compiled to WebAssembly. It’s the same program that runs on the command line, and tests hold the two against each other on 2,000 random systems before each update.</p>
+      <p>The project has two more checkers, written in Python. One stores whole sets of states as Binary Decision Diagrams (BDDs), a compact form that can describe many states at once. The other uses ordinary sets, for comparison.</p>
+      <p>You list every state and step yourself, so it suits small systems. The path comes from the C checker. The Python ones answer true or false.</p>
+    </div>
+    <ul class="links">
+      <li><a href="https://github.com/bell-kevin/every-path">The code on GitHub</a></li>
+      <li><a href="https://github.com/bell-kevin/every-path/blob/main/docs/design.md">How it’s built</a></li>
+      <li><a href="https://github.com/bell-kevin/every-path/blob/main/docs/benchmarks.md">Which checker is faster, and when</a></li>
+      <li><a href="https://github.com/bell-kevin/every-path/blob/main/docs/slides.pdf">Slides from August 2025 (PDF)</a></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>Made by <a href="https://bell-kevin.github.io/">Kevin Bell</a>. It began as a graduate project in formal system design at Weber State University.</p>
+  <p>Free software under the <a href="https://github.com/bell-kevin/every-path/blob/main/LICENSE">AGPL-3.0 license</a>.</p>
+</footer>
+</body>
+</html>
